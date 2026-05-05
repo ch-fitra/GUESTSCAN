@@ -2,25 +2,46 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
+        // Create Admin
         User::create([
-            'name' => 'Admin',
+            'name' => 'Administrator',
             'email' => 'admin@gmail.com',
-            'password' => \Illuminate\Support\Facades\Hash::make('password'),
+            'password' => Hash::make('password'),
+            'role' => 'admin',
+            'status' => 'active',
+        ]);
+
+        // Create a Sample User
+        User::create([
+            'name' => 'Budi Santoso',
+            'email' => 'user@gmail.com',
+            'password' => Hash::make('password'),
+            'role' => 'user',
+            'phone' => '08123456789',
+            'institution' => 'PT Makmur Jaya',
+            'status' => 'active',
+        ]);
+        
+        // Create a Sample Event
+        \Illuminate\Support\Facades\DB::table('events')->insert([
+            'name' => 'Pameran Hari ke-2',
+            'event_date' => date('Y-m-d'),
+            'start_time' => '08:00:00',
+            'end_time' => '17:00:00',
+            'qr_code' => 'EVENT-PAMERAN-H2-' . \Illuminate\Support\Str::random(6),
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 }

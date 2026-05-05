@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { UserPlus, User, Phone, Building2, Briefcase, Loader2, QrCode, ArrowLeft } from 'lucide-react';
+import { UserPlus, User, Phone, Building2, Mail, Lock, Loader2, QrCode, ArrowLeft } from 'lucide-react';
 import api from '../services/api';
 import { motion } from 'framer-motion';
 
 const GuestRegister = () => {
     const [formData, setFormData] = useState({
         name: '',
+        email: '',
+        password: '',
         phone: '',
-        institution: '',
-        purpose: ''
+        institution: ''
     });
     const [loading, setLoading] = useState(false);
-    const [successData, setSuccessData] = useState(null);
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -21,9 +21,10 @@ const GuestRegister = () => {
         try {
             const response = await api.post('/guests/register', formData);
             if (response.data.success) {
-                setSuccessData(response.data.guest);
-                // Save guest info for "login" simulation
-                localStorage.setItem('guest_info', JSON.stringify(response.data.guest));
+                const { token, user } = response.data;
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(user));
+                navigate('/user/dashboard');
             }
         } catch (err) {
             alert(err.response?.data?.message || 'Registrasi gagal. Silakan coba lagi.');
@@ -31,36 +32,6 @@ const GuestRegister = () => {
             setLoading(false);
         }
     };
-
-    if (successData) {
-        return (
-            <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 font-['Outfit']">
-                <motion.div 
-                    initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                    className="bg-white w-full max-w-md rounded-[32px] shadow-xl border border-emerald-100 p-10 text-center"
-                >
-                    <div className="w-20 h-20 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-emerald-200">
-                        <QrCode size={40} />
-                    </div>
-                    <h2 className="text-3xl font-black text-[#0F172A] mb-2">Berhasil Terdaftar!</h2>
-                    <p className="text-slate-500 mb-8 font-medium">Selamat datang, {successData.name}. Gunakan aplikasi untuk scan QR di meja resepsionis.</p>
-                    
-                    <div className="bg-slate-50 rounded-2xl p-6 mb-8 border border-slate-100">
-                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-1">Kode Akses Anda</p>
-                        <p className="text-2xl font-black text-primary-600 tracking-tighter">{successData.guest_code}</p>
-                    </div>
-
-                    <button 
-                        onClick={() => navigate('/guest/scan')}
-                        className="w-full py-5 bg-primary-600 text-white rounded-2xl font-black shadow-xl shadow-primary-200 hover:bg-primary-700 transition-all flex items-center justify-center gap-3"
-                    >
-                        <span>Mulai Scan Kehadiran</span>
-                        <ArrowLeft size={20} className="rotate-180" />
-                    </button>
-                </motion.div>
-            </div>
-        );
-    }
 
     return (
         <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6 font-['Outfit'] relative overflow-hidden">
@@ -76,11 +47,10 @@ const GuestRegister = () => {
                             <UserPlus size={28} />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">Pendaftaran Tamu</h1>
-                            <p className="text-slate-500 font-medium text-sm">Silakan isi data diri Anda.</p>
+                            <h1 className="text-2xl font-black text-[#0F172A] tracking-tight">Buat Akun Tamu</h1>
+                            <p className="text-slate-500 font-medium text-sm">Daftar untuk mulai melakukan absen mandiri.</p>
                         </div>
                     </div>
-                    <Link to="/login" className="text-slate-400 hover:text-primary-600 font-bold text-sm">Panel Admin</Link>
                 </div>
 
                 <form onSubmit={handleSubmit} className="p-10 space-y-6">
@@ -94,6 +64,32 @@ const GuestRegister = () => {
                                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                                     className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-primary-500/5 focus:border-primary-500 outline-none transition-all font-bold text-[#0F172A]"
                                     placeholder="Nama Anda"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-black text-[#0F172A] uppercase tracking-[0.2em] mb-2 px-1">Email</label>
+                            <div className="relative group">
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-600" size={18} />
+                                <input 
+                                    type="email" required value={formData.email}
+                                    onChange={(e) => setFormData({...formData, email: e.target.value})}
+                                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-primary-500/5 focus:border-primary-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    placeholder="email@anda.com"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-black text-[#0F172A] uppercase tracking-[0.2em] mb-2 px-1">Password</label>
+                            <div className="relative group">
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-600" size={18} />
+                                <input 
+                                    type="password" required value={formData.password}
+                                    onChange={(e) => setFormData({...formData, password: e.target.value})}
+                                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-primary-500/5 focus:border-primary-500 outline-none transition-all font-bold text-[#0F172A]"
+                                    placeholder="••••••••"
                                 />
                             </div>
                         </div>
@@ -123,24 +119,11 @@ const GuestRegister = () => {
                                 />
                             </div>
                         </div>
-
-                        <div className="md:col-span-2">
-                            <label className="block text-xs font-black text-[#0F172A] uppercase tracking-[0.2em] mb-2 px-1">Tujuan Kunjungan</label>
-                            <div className="relative group">
-                                <Briefcase className="absolute left-4 top-4 text-slate-400 group-focus-within:text-primary-600" size={18} />
-                                <textarea 
-                                    value={formData.purpose}
-                                    onChange={(e) => setFormData({...formData, purpose: e.target.value})}
-                                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-primary-500/5 focus:border-primary-500 outline-none transition-all font-bold text-[#0F172A]"
-                                    rows="3" placeholder="Contoh: Meeting Proyek, Interview, dll"
-                                ></textarea>
-                            </div>
-                        </div>
                     </div>
 
                     <button 
                         type="submit" disabled={loading}
-                        className="w-full py-5 bg-primary-600 text-white rounded-2xl font-black shadow-xl shadow-primary-600/20 hover:bg-primary-700 active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-lg"
+                        className="w-full py-5 bg-primary-600 text-white rounded-2xl font-black shadow-xl shadow-primary-600/20 hover:bg-primary-700 transition-all flex items-center justify-center gap-3 text-lg"
                     >
                         {loading ? <Loader2 className="animate-spin" size={24} /> : (
                             <>
@@ -149,11 +132,11 @@ const GuestRegister = () => {
                             </>
                         )}
                     </button>
+
+                    <p className="text-center text-slate-500 font-medium">
+                        Sudah punya akun? <Link to="/guest/login" className="text-primary-600 font-black hover:underline">Login di sini</Link>
+                    </p>
                 </form>
-                
-                <div className="p-8 bg-slate-50 text-center">
-                    <p className="text-slate-400 text-xs font-bold uppercase tracking-widest">Guest Attendance Management System</p>
-                </div>
             </motion.div>
         </div>
     );

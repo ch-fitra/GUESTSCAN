@@ -1,29 +1,31 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Layout from './components/Layout';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Scanner from './pages/Scanner'; // Still keep admin-side scan for flexibility
-import Guests from './pages/Guests';
-import Attendance from './pages/Attendance';
-import MasterQR from './pages/MasterQR';
-import GuestRegister from './pages/GuestRegister';
-import GuestScan from './pages/GuestScan';
-import CheckIn from './pages/CheckIn';
+import Register from './pages/Register';
+import EventCheckin from './pages/EventCheckin';
+import Layout from './components/Layout';
 
-const ProtectedRoute = ({ children }) => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-        return <Navigate to="/login" replace />;
-    }
-    return children;
-};
+// Admin Pages
+import AdminDashboard from './pages/admin/Dashboard';
+import AdminUsers from './pages/admin/Users';
+import AdminEvents from './pages/admin/Events';
+import AdminEventDetails from './pages/admin/EventDetails';
+import AdminAttendance from './pages/admin/AttendanceLogs';
+import AdminScanner from './pages/admin/Scanner';
 
-const PublicRoute = ({ children }) => {
+// User Pages
+import UserDashboard from './pages/user/Dashboard';
+import UserMyAttendance from './pages/user/MyAttendance';
+import UserProfile from './pages/user/Profile';
+
+
+const ProtectedRoute = ({ children, role }) => {
     const token = localStorage.getItem('token');
-    if (token) {
-        return <Navigate to="/dashboard" replace />;
-    }
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    
+    if (!token) return <Navigate to="/login" replace />;
+    if (role && user.role !== role) return <Navigate to={user.role === 'admin' ? '/admin/dashboard' : '/user/dashboard'} replace />;
+    
     return children;
 };
 
@@ -65,31 +67,30 @@ function App() {
             <Router>
                 <Routes>
                 {/* Public Routes */}
-                <Route path="/login" element={
-                    <PublicRoute>
-                        <Login />
-                    </PublicRoute>
-                } />
-                <Route path="/register" element={<GuestRegister />} />
-                <Route path="/guest/scan" element={<GuestScan />} />
-                <Route path="/checkin" element={<CheckIn />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/checkin/:qrCode" element={<EventCheckin />} />
                 
-                {/* Protected Routes */}
-                <Route path="/" element={
-                    <ProtectedRoute>
-                        <Layout />
-                    </ProtectedRoute>
-                }>
-                    <Route index element={<Navigate to="/dashboard" replace />} />
-                    <Route path="dashboard" element={<Dashboard />} />
-                    <Route path="scan" element={<Scanner />} />
-                    <Route path="master-qr" element={<MasterQR />} />
-                    <Route path="guests" element={<Guests />} />
-                    <Route path="attendance" element={<Attendance />} />
+                {/* Admin Routes */}
+                <Route path="/admin" element={<ProtectedRoute role="admin"><Layout role="admin" /></ProtectedRoute>}>
+                    <Route path="dashboard" element={<AdminDashboard />} />
+                    <Route path="users" element={<AdminUsers />} />
+                    <Route path="events" element={<AdminEvents />} />
+                    <Route path="events/:id" element={<AdminEventDetails />} />
+                    <Route path="attendance" element={<AdminAttendance />} />
+                    <Route path="scan" element={<AdminScanner />} />
+                </Route>
+
+                {/* User Routes */}
+                <Route path="/user" element={<ProtectedRoute role="user"><Layout role="user" /></ProtectedRoute>}>
+                    <Route path="dashboard" element={<UserDashboard />} />
+
+                    <Route path="my-attendance" element={<UserMyAttendance />} />
+                    <Route path="profile" element={<UserProfile />} />
                 </Route>
 
                 {/* Catch-all */}
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
             </Router>
         </ErrorBoundary>

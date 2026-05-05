@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
-import { QrCode, RefreshCw, Loader2, Calendar, Clock, ShieldCheck, Monitor } from 'lucide-react';
+import { QRCodeCanvas } from 'qrcode.react';
+import { QrCode, RefreshCw, Loader2, Calendar, Clock, ShieldCheck, Monitor, Download } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../services/api';
 
@@ -24,6 +24,19 @@ const MasterQR = () => {
             console.error('Error fetching master QR:', err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const downloadQR = () => {
+        const canvas = document.getElementById('master-qr-canvas');
+        if (canvas) {
+            const url = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `MasterQR_${new Date().toISOString().split('T')[0]}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
     };
 
@@ -69,12 +82,13 @@ const MasterQR = () => {
                             </div>
                         ) : (
                             <div className="relative group">
-                                <QRCodeSVG 
-                                    value={`${window.location.origin}/checkin?token=${token}`} 
+                                <QRCodeCanvas 
+                                    id="master-qr-canvas"
+                                    value={`${import.meta.env.VITE_FRONTEND_URL || window.location.origin}/checkin?token=${token}`} 
                                     size={280} 
                                     level="H"
-                                    includeMargin={false}
                                     fgColor="#0F172A"
+                                    bgColor="#FFFFFF"
                                 />
                                 {/* Scanning line effect for the display */}
                                 <motion.div 
@@ -86,9 +100,18 @@ const MasterQR = () => {
                         )}
                     </div>
 
-                    <p className="text-sm font-bold text-[#64748B] uppercase tracking-widest bg-slate-50 px-6 py-2 rounded-full">
-                        Scan QR ini di HP Anda
-                    </p>
+                    <div className="flex flex-col w-full gap-3">
+                        <p className="text-sm font-bold text-[#64748B] uppercase tracking-widest bg-slate-50 px-6 py-2 rounded-full">
+                            Scan QR ini di HP Anda
+                        </p>
+                        <button 
+                            onClick={downloadQR}
+                            className="flex items-center justify-center gap-2 py-4 bg-slate-900 text-white rounded-2xl font-black hover:bg-slate-800 transition-all shadow-xl shadow-slate-900/10"
+                        >
+                            <Download size={20} />
+                            Cetak / Download QR
+                        </button>
+                    </div>
                 </motion.div>
 
                 {/* Info Card */}

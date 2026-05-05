@@ -24,3 +24,6 @@ backend-laravel/bootstrap/cache/*
 
 # Build outputs
 frontend-react/dist/
+*.zip
+*.log
+.gemini/

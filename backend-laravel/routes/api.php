@@ -1,24 +1,48 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\GuestController;
-use App\Http\Controllers\Api\ExportController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\AttendanceController;
+use App\Http\Controllers\Api\AdminUserController;
 
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+*/
+
+// PUBLIC ROUTES
+Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
-Route::post('/guests/register', [GuestController::class, 'register']);
+Route::get('/events/qr/{qrCode}', [\App\Http\Controllers\Api\EventController::class, 'getByQr']);
 
+// AUTH PROTECTED ROUTES
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    Route::get('/dashboard', [GuestController::class, 'dashboard']);
-    Route::apiResource('guests', GuestController::class);
-    Route::get('/master-qr', [GuestController::class, 'getMasterQR']);
+    // USER ROUTES
+    Route::prefix('user')->group(function () {
+        Route::get('/dashboard', [AttendanceController::class, 'userDashboard']);
+        Route::get('/my-attendance', [AttendanceController::class, 'myAttendance']);
+        Route::get('/profile', [AuthController::class, 'me']);
+        Route::post('/events/{eventId}/checkin', [AttendanceController::class, 'checkin']);
+    });
 
-    Route::post('/scan', [GuestController::class, 'scan']); // Admin scanning guest
-    Route::post('/self-scan', [GuestController::class, 'selfScan']); // Guest scanning admin
-    Route::get('/guests/history/{id}', [GuestController::class, 'guestHistory']);
-    Route::get('/scans', [GuestController::class, 'scans']);
-
-    Route::get('/export-scans', [ExportController::class, 'export']);
+    // ADMIN ROUTES
+    Route::prefix('admin')->middleware('role:admin')->group(function () {
+        Route::get('/dashboard', [AttendanceController::class, 'summary']);
+        Route::get('/attendance-logs', [AttendanceController::class, 'index']);
+        
+        // Events
+        Route::get('/events', [\App\Http\Controllers\Api\EventController::class, 'index']);
+        Route::post('/events', [\App\Http\Controllers\Api\EventController::class, 'store']);
+        Route::get('/events/{id}', [\App\Http\Controllers\Api\EventController::class, 'show']);
+        Route::delete('/events/{id}', [\App\Http\Controllers\Api\EventController::class, 'destroy']);
+        Route::get('/events/{id}/export', [\App\Http\Controllers\Api\EventController::class, 'export']);
+        
+        // User Management
+        Route::apiResource('users', AdminUserController::class);
+    });
 });
