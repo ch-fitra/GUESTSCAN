@@ -26,7 +26,12 @@ const Login = () => {
             if (user.role === 'admin') {
                 navigate('/admin/dashboard');
             } else {
-                navigate('/user/dashboard');
+                const pendingQr = localStorage.getItem('pending_checkin_qr');
+                if (pendingQr) {
+                    navigate(`/checkin/${pendingQr}`);
+                } else {
+                    navigate('/user/dashboard');
+                }
             }
         } catch (err) {
             setError(err.response?.data?.message || 'Login gagal. Periksa kembali email dan password Anda.');

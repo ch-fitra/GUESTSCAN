@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { 
-    CalendarDays, 
-    Clock, 
-    Users, 
-    Download, 
-    ArrowLeft, 
-    Building2, 
-    Phone, 
-    Mail, 
-    Loader2 
+import {
+    CalendarDays,
+    Clock,
+    Users,
+    Download,
+    ArrowLeft,
+    Building2,
+    Phone,
+    Mail,
+    Loader2
 } from 'lucide-react';
 import { useParams, Link } from 'react-router-dom';
 import { QRCodeCanvas } from 'qrcode.react';
@@ -65,7 +65,7 @@ const EventDetails = () => {
             const response = await api.get(`/admin/events/${id}/export`, {
                 responseType: 'blob',
             });
-            
+
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement('a');
             link.href = url;
@@ -90,17 +90,20 @@ const EventDetails = () => {
     if (!event) return <div className="text-center py-20 text-slate-500 font-bold">Event tidak ditemukan.</div>;
 
     // URL that guests will scan
-    const checkinUrl = `${import.meta.env.VITE_FRONTEND_URL || window.location.origin}/checkin/${event.qr_code}`;
+    const rawBaseUrl = import.meta.env.VITE_FRONTEND_URL || window.location.origin;
+    // Ensure no double /guest, but guarantee /guest is present for React Router basename
+    const baseUrl = rawBaseUrl.replace(/\/$/, '').replace(/\/guest$/, '');
+    const checkinUrl = `${baseUrl}/guest/checkin/${event.qr_code}`;
 
     return (
         <div className="max-w-6xl mx-auto space-y-6">
             {/* Hidden Card for Download */}
             <div className="fixed left-[-9999px] top-[-9999px]">
-                <QRCodeCard 
-                    event={event} 
-                    qrValue={checkinUrl} 
-                    cardRef={cardRef} 
-                    type="event" 
+                <QRCodeCard
+                    event={event}
+                    qrValue={checkinUrl}
+                    cardRef={cardRef}
+                    type="event"
                 />
             </div>
 
@@ -114,7 +117,7 @@ const EventDetails = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* QR Code Section */}
                 <div className="lg:col-span-1 space-y-6">
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 flex flex-col items-center text-center"
@@ -132,9 +135,9 @@ const EventDetails = () => {
                         </div>
                         <h3 className="text-lg font-bold text-slate-900 mb-2">Scan untuk Hadir</h3>
                         <p className="text-sm text-slate-500 font-medium mb-6">Tamu akan diarahkan ke halaman login dan otomatis tercatat hadir setelah login.</p>
-                        
+
                         <div className="grid grid-cols-1 w-full gap-3">
-                            <button 
+                            <button
                                 onClick={downloadQR}
                                 disabled={downloading}
                                 className="w-full flex items-center justify-center gap-2 py-3 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 transition-all shadow-lg shadow-slate-900/10 disabled:opacity-70"
@@ -148,7 +151,7 @@ const EventDetails = () => {
                         </div>
                     </motion.div>
 
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
@@ -171,7 +174,7 @@ const EventDetails = () => {
                                 </div>
                                 <div>
                                     <p className="text-sm text-slate-500 font-medium">Waktu Verifikasi</p>
-                                    <p className="font-bold text-slate-900">{event.start_time?.slice(0,5)} - {event.end_time?.slice(0,5)}</p>
+                                    <p className="font-bold text-slate-900">{event.start_time?.slice(0, 5)} - {event.end_time?.slice(0, 5)}</p>
                                 </div>
                             </div>
                         </div>
@@ -180,7 +183,7 @@ const EventDetails = () => {
 
                 {/* Attendees List Section */}
                 <div className="lg:col-span-2">
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}

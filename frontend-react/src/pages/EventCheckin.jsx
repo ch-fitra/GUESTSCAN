@@ -18,12 +18,20 @@ const CheckinPage = () => {
     const [password, setPassword] = useState('');
 
     useEffect(() => {
+        // Save QR code for pending checkin after login/register
+        if (qrCode) {
+            localStorage.setItem('pending_checkin_qr', qrCode);
+        }
+
         // Check if user is already logged in
         const token = localStorage.getItem('token');
-        if (token) {
-            setIsLoggedIn(true);
+        if (!token) {
+            // Redirect to login immediately
+            navigate('/login');
+            return;
         }
         
+        setIsLoggedIn(true);
         fetchEventInfo();
     }, [qrCode]);
 
@@ -48,8 +56,9 @@ const CheckinPage = () => {
         try {
             const { data } = await api.post(`/user/events/${eventId}/checkin`);
             setSuccessMsg(data.message || 'Kehadiran berhasil dicatat!');
+            localStorage.removeItem('pending_checkin_qr');
             setTimeout(() => {
-                navigate('/user/dashboard');
+                navigate('/user/my-attendance');
             }, 3000);
         } catch (err) {
             setError(err.response?.data?.message || 'Gagal melakukan check-in.');
@@ -58,29 +67,7 @@ const CheckinPage = () => {
         }
     };
 
-    const handleLoginAndCheckin = async (e) => {
-        e.preventDefault();
-        setAuthLoading(true);
-        setError('');
-        
-        try {
-            // 1. Login first
-            const { data: loginData } = await api.post('/login', { email, password });
-            localStorage.setItem('token', loginData.token);
-            localStorage.setItem('user', JSON.stringify(loginData.user));
-            api.defaults.headers.common['Authorization'] = `Bearer ${loginData.token}`;
-            
-            setIsLoggedIn(true);
-            
-            // 2. Then checkin
-            if (event) {
-                await performCheckin(event.id);
-            }
-        } catch (err) {
-            setError(err.response?.data?.message || 'Login gagal. Periksa kembali email dan password Anda.');
-            setAuthLoading(false);
-        }
-    };
+
 
     if (loading) {
         return (
@@ -160,52 +147,9 @@ const CheckinPage = () => {
                             <p className="text-slate-500 font-bold animate-pulse">Memproses check-in...</p>
                         </div>
                     ) : !isLoggedIn ? (
-                        <div>
-                            <div className="text-center mb-6">
-                                <h2 className="text-xl font-black text-slate-900">Login untuk Hadir</h2>
-                                <p className="text-slate-500 text-sm mt-1">Silakan masuk ke akun Anda untuk memverifikasi kehadiran.</p>
-                            </div>
-                            
-                            {error && (
-                                <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold mb-6 border border-red-100">
-                                    {error}
-                                </div>
-                            )}
-
-                            <form onSubmit={handleLoginAndCheckin} className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-700 mb-2">Email</label>
-                                    <input 
-                                        type="email" 
-                                        required
-                                        value={email}
-                                        onChange={e => setEmail(e.target.value)}
-                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 font-medium"
-                                        placeholder="Masukkan email Anda"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-bold text-slate-700 mb-2">Password</label>
-                                    <input 
-                                        type="password" 
-                                        required
-                                        value={password}
-                                        onChange={e => setPassword(e.target.value)}
-                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 font-medium"
-                                        placeholder="••••••••"
-                                    />
-                                </div>
-                                <button 
-                                    type="submit"
-                                    className="w-full py-4 mt-2 bg-primary-600 text-white rounded-xl font-bold hover:bg-primary-700 transition-all shadow-lg shadow-primary-600/20"
-                                >
-                                    Login & Check-in
-                                </button>
-                            </form>
-                            
-                            <p className="text-center text-sm text-slate-500 mt-6 font-medium">
-                                Belum punya akun? <Link to={`/register?event=${qrCode}`} className="text-primary-600 font-bold hover:underline">Daftar sekarang</Link>
-                            </p>
+                        <div className="text-center py-10">
+                            <p className="text-slate-500 font-medium">Sedang memverifikasi data...</p>
+                            <Link to="/login" className="mt-4 inline-block text-primary-600 font-bold text-sm hover:underline">Masuk secara manual</Link>
                         </div>
                     ) : null}
                 </div>

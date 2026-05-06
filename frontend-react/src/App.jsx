@@ -62,9 +62,10 @@ class ErrorBoundary extends React.Component {
 }
 
 function App() {
+    const basename = import.meta.env.BASE_URL;
     return (
         <ErrorBoundary>
-            <Router>
+            <Router basename={basename}>
                 <Routes>
                 {/* Public Routes */}
                 <Route path="/login" element={<Login />} />

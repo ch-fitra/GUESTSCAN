@@ -40,23 +40,16 @@ const Register = () => {
                 localStorage.setItem('token', token);
                 localStorage.setItem('user', JSON.stringify(user));
                 
-                // Check if there's an event to auto-checkin
-                const searchParams = new URLSearchParams(window.location.search);
-                const eventCode = searchParams.get('event');
-                
-                if (eventCode) {
-                    try {
-                        // Get event details first
-                        const { data: eventData } = await api.get(`/events/qr/${eventCode}`);
-                        // Perform checkin
-                        await api.post(`/user/events/${eventData.id}/checkin`);
-                    } catch (checkinErr) {
-                        console.error('Auto-checkin failed:', checkinErr);
-                    }
-                }
-
                 setSuccess(true);
-                setTimeout(() => navigate('/user/my-attendance'), 2000);
+                
+                const pendingQr = localStorage.getItem('pending_checkin_qr');
+                setTimeout(() => {
+                    if (pendingQr) {
+                        navigate(`/checkin/${pendingQr}`);
+                    } else {
+                        navigate('/user/dashboard');
+                    }
+                }, 2000);
             }
         } catch (err) {
             setError(err.response?.data?.message || 'Registrasi gagal. Silakan cek data Anda.');
@@ -74,10 +67,10 @@ const Register = () => {
                     </div>
                     <h2 className="text-2xl font-black text-[#0F172A] mb-2">Registrasi Berhasil!</h2>
                     <p className="text-slate-500 font-medium leading-relaxed mb-8">
-                        Akun Anda telah dibuat. QR Code kehadiran Anda otomatis dihasilkan dan bisa dilihat di Dashboard nanti.
+                        Akun Anda telah dibuat. Sistem sedang mencatat kehadiran Anda secara otomatis...
                     </p>
                     <div className="flex items-center justify-center gap-2 text-primary-600 font-bold">
-                        <span>Masuk ke Riwayat Kehadiran</span>
+                        <span>Menuju Riwayat Kehadiran</span>
                         <Loader2 className="animate-spin" size={18} />
                     </div>
                 </motion.div>
