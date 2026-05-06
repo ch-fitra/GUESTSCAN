@@ -27,3 +27,4 @@ frontend-react/dist/
 *.zip
 *.log
 .gemini/
+_temp_backup/
